@@ -23,7 +23,7 @@ SNAhelper <- function(text) {
     }
     if (any(ls(envir = .GlobalEnv) == text)) {
         g <- get(text, envir = .GlobalEnv)
-        if (!igraph::is.igraph(g)) {
+        if (!igraph::is_igraph(g)) {
             stop(paste0(text, " is not an igraph object"))
         }
         if (any(igraph::vertex_attr_names(g) == "x") & any(igraph::vertex_attr_names(g) == "y")) {
@@ -35,7 +35,7 @@ SNAhelper <- function(text) {
     } else {
         stop(paste0("Couldn't find  the graph ", text, "."))
     }
-    if (any(igraph::is.multiple(g))) {
+    if (any(igraph::which_multiple(g))) {
         edge_geom <- "geom_edge_parallel0("
     } else {
         edge_geom <- "geom_edge_link0("
@@ -357,9 +357,9 @@ SNAhelper <- function(text) {
         #--------------------#
         vattr.to.aes <- igraph::vertex_attr_names(g)[!grepl("name", igraph::vertex_attr_names(g))]
         if (length(vattr.to.aes) > 0) {
-            idC <- which(sapply(vattr.to.aes, function(x) is.numeric(igraph::get.vertex.attribute(g, x))))
+            idC <- which(sapply(vattr.to.aes, function(x) is.numeric(igraph::vertex_attr(g, x))))
             vattrC.to.aes <- c("None", vattr.to.aes[idC])
-            idC <- which(sapply(vattr.to.aes, function(x) !is.numeric(igraph::get.vertex.attribute(g, x))))
+            idC <- which(sapply(vattr.to.aes, function(x) !is.numeric(igraph::vertex_attr(g, x))))
             vattrD.to.aes <- c("None", vattr.to.aes[idC])
         } else {
             vattrC.to.aes <- c("None")
@@ -368,9 +368,9 @@ SNAhelper <- function(text) {
 
         eattr.to.aes <- igraph::edge_attr_names(g)
         if (length(eattr.to.aes) > 0) {
-            idC <- which(sapply(eattr.to.aes, function(x) is.numeric(igraph::get.edge.attribute(g, x))))
+            idC <- which(sapply(eattr.to.aes, function(x) is.numeric(igraph::edge_attr(g, x))))
             eattrC.to.aes <- c("None", eattr.to.aes[idC])
-            idC <- which(sapply(eattr.to.aes, function(x) !is.numeric(igraph::get.edge.attribute(g, x))))
+            idC <- which(sapply(eattr.to.aes, function(x) !is.numeric(igraph::edge_attr(g, x))))
             eattrD.to.aes <- c("None", eattr.to.aes[idC])
         } else {
             eattrC.to.aes <- c("None")
@@ -379,7 +379,7 @@ SNAhelper <- function(text) {
         #--------------------#
         # check graph properties
         #--------------------#
-        if (is.directed(g) & !is.weighted(g)) {
+        if (is_directed(g) & !is_weighted(g)) {
             cent_choice <- c(
                 "In-Degree" = "degree(rv$g,mode='in')",
                 "Out-Degree" = "degree(rv$g,mode='out')",
@@ -388,15 +388,15 @@ SNAhelper <- function(text) {
                 "Closeness" = "closeness(rv$g)",
                 "PageRank" = "page_rank(rv$g)$vector"
             )
-        } else if (!is.directed(g) & is.weighted(g)) {
+        } else if (!is_directed(g) & is_weighted(g)) {
             cent_choice <- c(
                 "Degree" = "degree(rv$g)",
-                "Weighted Degree" = "graph.strength(rv$g)",
+                "Weighted Degree" = "strength(rv$g)",
                 "Betwenness" = "betweenness(rv$g)",
                 "Closeness" = "closeness(rv$g)",
                 "Eigenvector" = "eigen_centrality(rv$g)$vector"
             )
-        } else if (!is.directed(g) & !is.weighted(g)) {
+        } else if (!is_directed(g) & !is_weighted(g)) {
             cent_choice <- c(
                 "Degree" = "degree(rv$g)",
                 "Betwenness" = "betweenness(rv$g)",
@@ -408,9 +408,9 @@ SNAhelper <- function(text) {
                 "In-Degree" = "degree(rv$g,mode='in')",
                 "Out-Degree" = "degree(rv$g,mode='out')",
                 "Degree" = "degree(rv$g,mode='all')",
-                "Weighted In-Degree" = "graph.strength(rv$g,mode='in')",
-                "Weighted Out-Degree" = "graph.strength(rv$g,mode='out')",
-                "Weighted Degree" = "graph.strength(rv$g,mode='all')",
+                "Weighted In-Degree" = "strength(rv$g,mode='in')",
+                "Weighted Out-Degree" = "strength(rv$g,mode='out')",
+                "Weighted Degree" = "strength(rv$g,mode='all')",
                 "Betwenness" = "betweenness(rv$g)",
                 "Closeness" = "closeness(rv$g)",
                 "PageRank" = "page_rank(rv$g)$vector"
@@ -514,7 +514,7 @@ SNAhelper <- function(text) {
         shiny::observeEvent(input$del.isolate, {
             idx <- which(degree(rv$g) == 0)
             if (length(idx) >= 1) {
-                g <- igraph::delete.vertices(rv$g, idx)
+                g <- igraph::delete_vertices(rv$g, idx)
                 xy <- rv$xy[-idx, ]
                 rv$g <- g
                 rv$xy <- xy
@@ -529,12 +529,12 @@ SNAhelper <- function(text) {
 
                 bb <- rep(0, ecount(rv$g))
                 bb[xy$backbone] <- 1
-                g <- igraph::set.edge.attribute(graph = rv$g, name = "backbone", value = bb)
+                g <- igraph::set_edge_attr(graph = rv$g, name = "backbone", value = bb)
                 rv$g <- g
 
                 eattr.to.aes <- igraph::edge_attr_names(g)
                 if (length(eattr.to.aes) > 0) {
-                    idC <- which(sapply(eattr.to.aes, function(x) is.numeric(igraph::get.edge.attribute(g, x))))
+                    idC <- which(sapply(eattr.to.aes, function(x) is.numeric(igraph::edge_attr(g, x))))
                     eattrC.to.aes <- c("None", eattr.to.aes[idC])
                 } else {
                     eattrC.to.aes <- c("None")
@@ -560,7 +560,7 @@ SNAhelper <- function(text) {
                 xy <- eval(parse(text = paste0(input$graphLayout, "(rv$g, v = ", input$focalNode, ")$xy")))
                 rv$xy <- xy
             } else if (input$graphLayout == "graphlayouts::layout_with_centrality") {
-                xy <- eval(parse(text = paste0(input$graphLayout, "(rv$g, cent = get.vertex.attribute(rv$g,\"", input$centralLay, "\"))")))
+                xy <- eval(parse(text = paste0(input$graphLayout, "(rv$g, cent = vertex_attr(rv$g,\"", input$centralLay, "\"))")))
                 rv$xy <- xy
             } else {
                 xy <- eval(parse(text = paste0(input$graphLayout, "(rv$g)")))
@@ -587,18 +587,18 @@ SNAhelper <- function(text) {
                 opt <- gsub("')", "", gsub(".*mode='", "", input$centindex))
                 attr_name <- paste0(opt, "_", attr_name)
             }
-            if (igraph::is_directed(g) & attr_name == "graph.strength") {
+            if (igraph::is_directed(g) & attr_name == "strength") {
                 opt <- gsub("')", "", gsub(".*mode='", "", input$centindex))
                 attr_name <- paste0(opt, "_", attr_name)
             }
             if (!attr_name %in% igraph::vertex_attr_names(rv$g)) {
                 ind <- eval(parse(text = input$centindex))
 
-                g <- igraph::set.vertex.attribute(graph = rv$g, name = attr_name, value = ind)
+                g <- igraph::set_vertex_attr(graph = rv$g, name = attr_name, value = ind)
                 rv$g <- g
 
                 vattr.to.aes <- igraph::vertex_attr_names(rv$g)[!grepl("name", igraph::vertex_attr_names(rv$g))]
-                idC <- which(sapply(vattr.to.aes, function(x) is.numeric(igraph::get.vertex.attribute(rv$g, x))))
+                idC <- which(sapply(vattr.to.aes, function(x) is.numeric(igraph::vertex_attr(rv$g, x))))
                 vattrC.to.aes <- c("None", vattr.to.aes[idC])
                 updateSelectizeInput(
                     session = session, inputId = "centralLay",
@@ -632,10 +632,10 @@ SNAhelper <- function(text) {
             if (!attr_name %in% igraph::vertex_attr_names(rv$g)) {
                 ind <- eval(parse(text = input$clusteralg))
                 ind <- as.character((igraph::membership(ind)))
-                g <- igraph::set.vertex.attribute(graph = rv$g, name = attr_name, value = ind)
+                g <- igraph::set_vertex_attr(graph = rv$g, name = attr_name, value = ind)
                 rv$g <- g
                 vattr.to.aes <- igraph::vertex_attr_names(rv$g)[!grepl("name", igraph::vertex_attr_names(rv$g))]
-                idC <- which(sapply(vattr.to.aes, function(x) !is.numeric(igraph::get.vertex.attribute(rv$g, x))))
+                idC <- which(sapply(vattr.to.aes, function(x) !is.numeric(igraph::vertex_attr(rv$g, x))))
                 vattrD.to.aes <- c("None", vattr.to.aes[idC])
 
                 updateSelectizeInput(
@@ -788,7 +788,7 @@ SNAhelper <- function(text) {
                     ",edge_width = ", input$edgeSizeMan,
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -802,7 +802,7 @@ SNAhelper <- function(text) {
                     ",edge_width = ", input$edgeSizeMan,
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -821,7 +821,7 @@ SNAhelper <- function(text) {
                     ",edge_width = ", input$edgeSizeMan,
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -840,7 +840,7 @@ SNAhelper <- function(text) {
                     ",\nedge_colour = \"", input$edgeColMan, "\"",
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -859,7 +859,7 @@ SNAhelper <- function(text) {
                     ",\nedge_colour = \"", input$edgeColMan, "\"",
                     ",\nedge_width = ", input$edgeSizeMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -878,7 +878,7 @@ SNAhelper <- function(text) {
                     ",\ncolour = ", input$edgeColAttr, ")",
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -902,7 +902,7 @@ SNAhelper <- function(text) {
                     ",\ncolour = ", input$edgeColAttrD, ")",
                     ",edge_alpha = ", input$edgeAlphaMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -926,7 +926,7 @@ SNAhelper <- function(text) {
                     ",colour = ", input$edgeColAttr, ")",
                     ",\nedge_width = ", input$edgeSizeMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -950,7 +950,7 @@ SNAhelper <- function(text) {
                     ",colour = ", input$edgeColAttrD, ")",
                     ",\nedge_width = ", input$edgeSizeMan, ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -974,7 +974,7 @@ SNAhelper <- function(text) {
                     ",width = ", input$edgeSizeAttr, ")",
                     ",\nedge_colour = \"", input$edgeColMan, "\"", ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -998,7 +998,7 @@ SNAhelper <- function(text) {
                     ",width = ", input$edgeSizeAttr,
                     ",\ncolour = ", input$edgeColAttr, ")", ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"
@@ -1027,7 +1027,7 @@ SNAhelper <- function(text) {
                     ",width = ", input$edgeSizeAttr,
                     ",\ncolour = ", input$edgeColAttrD, ")", ")"
                 )
-                if (is.directed(g)) {
+                if (is_directed(g)) {
                     arrow_code <- paste0(
                         ",\narrow = arrow(angle = 30, length = unit(0.15, \"inches\")",
                         ",\nends = \"last\", type = \"closed\"))"

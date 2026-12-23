@@ -28,7 +28,7 @@ colours.available <- c(colors()[!grepl("grey", colors())])
 fonts.available <- names(pdfFonts())
 
 AttrNameImport <- paste0(
-    "vnames <- get.vertex.attribute(g,'name')\n",
+    "vnames <- vertex_attr(g,'name')\n",
     "identCol <- which(apply(attrs,2,function(x) all(x%in%vnames)))[1]\n",
     "anames <- attrs[,identCol]\n",
     "attrs <- attrs[,-identCol,drop = FALSE]\n",
