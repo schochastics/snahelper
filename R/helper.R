@@ -20,7 +20,7 @@ create_attribute_df <- function(g, which = "nodes") {
         df_attrs <- data.frame(id = seq_len(igraph::vcount(g)))
         if (length(vattrs) > 0) {
             for (i in seq_along(vattrs)) {
-                df_attrs[[vattrs[i]]] <- igraph::get.vertex.attribute(g, vattrs[i])
+                df_attrs[[vattrs[i]]] <- igraph::vertex_attr(g, vattrs[i])
             }
         }
     } else if (which == "edges") {
@@ -28,7 +28,7 @@ create_attribute_df <- function(g, which = "nodes") {
         df_attrs <- data.frame(id = seq_len(igraph::ecount(g)))
         if (length(eattrs) > 0) {
             for (i in seq_along(eattrs)) {
-                df_attrs[[eattrs[i]]] <- igraph::get.edge.attribute(g, eattrs[i])
+                df_attrs[[eattrs[i]]] <- igraph::edge_attr(g, eattrs[i])
             }
         }
     }

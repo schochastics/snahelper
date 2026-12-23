@@ -19,7 +19,7 @@ Componentlayouter <- function(text) {
     }
     if (any(ls(envir = .GlobalEnv) == text)) {
         g <- get(text, envir = .GlobalEnv)
-        if (!igraph::is.igraph(g)) {
+        if (!igraph::is_igraph(g)) {
             stop(paste0(text, " is not an igraph object"))
         }
         xy <- graphlayouts::layout_with_stress(g)
@@ -30,7 +30,7 @@ Componentlayouter <- function(text) {
     }
     comps <- igraph::components(g)
     V(g)$grp <- comps$membership
-    rv <- reactiveValues(xy = xy, grp = comps$membership, placed = rep(FALSE, nrow(xy)), g1 = igraph::graph.empty(), xy1 = xy)
+    rv <- reactiveValues(xy = xy, grp = comps$membership, placed = rep(FALSE, nrow(xy)), g1 = igraph::make_empty_graph(), xy1 = xy)
     # ui ----
     ui <- miniPage(
         tags$script(jscodeWidth),
@@ -169,7 +169,7 @@ Componentlayouter <- function(text) {
                 xscale <- 10
                 yscale <- 10
                 code_scale <- paste0("scale_x_continuous(limits=c(0,", xscale, ")) + scale_y_continuous(limits=c(0,", yscale, "))")
-                empty <- "ggraph(igraph::graph.empty(),layout = \"circle\")+theme_graph(foreground=\"black\",border=TRUE)"
+                empty <- "ggraph(igraph::make_empty_graph(),layout = \"circle\")+theme_graph(foreground=\"black\",border=TRUE)"
                 p <- paste(empty, code_scale, sep = " + ")
             } else {
                 idx <- which(rv$placed)

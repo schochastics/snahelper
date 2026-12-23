@@ -7,7 +7,7 @@
 #' @import miniUI
 #' @import shiny
 #' @import rstudioapi
-#' @importFrom igraph graph_from_adjacency_matrix graph_from_data_frame vcount vertex_attr_names set_vertex_attr get.vertex.attribute
+#' @importFrom igraph graph_from_adjacency_matrix graph_from_data_frame vcount vertex_attr vertex_attr_names set_vertex_attr
 #' @name Netreader
 NULL
 
@@ -300,7 +300,7 @@ Netreader <- function() {
                         showNotification("The number of rows does not match the number of nodes in the network", type = "error", duration = 2)
                     } else {
                         if ("name" %in% vertex_attr_names(rv$g)) {
-                            vnames <- get.vertex.attribute(rv$g, "name")
+                            vnames <- vertex_attr(rv$g, "name")
                             identCol <- which(apply(A, 2, function(x) all(x %in% vnames)))[1]
                             anames <- A[, identCol]
                             A <- A[, -identCol, drop = FALSE]

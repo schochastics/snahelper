@@ -15,7 +15,7 @@ NULL
 
 Netbuilder <- function() {
     rv <- reactiveValues(
-        g = igraph::graph.empty(n = 0, directed = FALSE), xy = matrix(0, 0, 2),
+        g = igraph::make_empty_graph(n = 0, directed = FALSE), xy = matrix(0, 0, 2),
         start = -1, end = -1, el = matrix(0, 0, 2)
     )
     # ui ----
@@ -62,18 +62,18 @@ Netbuilder <- function() {
             } else {
                 end <- closest_nID
                 if (end != -1) {
-                    g <- igraph::add.edges(g, c(start, end))
+                    g <- igraph::add_edges(g, c(start, end))
                     rv$start <- -1
                     rv$end <- -1
                     rv$g <- g
                     rv$el <- rbind(rv$el, c(start, end))
                 } else {
-                    g <- igraph::add.vertices(g, 1)
+                    g <- igraph::add_vertices(g, 1)
                     rv$start <- -1
                     rv$end <- -1
                     xy <- rv$xy
                     xy <- rbind(xy, pts)
-                    g <- igraph::add.edges(g, c(start, nrow(xy)))
+                    g <- igraph::add_edges(g, c(start, nrow(xy)))
                     rv$xy <- xy
                     rv$g <- g
                     rv$el <- rbind(rv$el, c(start, nrow(xy)))
@@ -86,7 +86,7 @@ Netbuilder <- function() {
         #--------------------#
         shiny::observeEvent(input$add_vertex, {
             g <- rv$g
-            g <- igraph::add.vertices(g, 1)
+            g <- igraph::add_vertices(g, 1)
             rv$g <- g
             xy <- rv$xy
             xy <- rbind(xy, c(input$add_vertex$x, input$add_vertex$y))
@@ -122,7 +122,7 @@ Netbuilder <- function() {
         })
 
         shiny::observeEvent(input$clearG, {
-            g <- igraph::graph.empty(n = 0, directed = FALSE)
+            g <- igraph::make_empty_graph(n = 0, directed = FALSE)
             rv$g <- g
             xy <- matrix(0, 0, 2)
             rv$xy <- xy
@@ -135,7 +135,7 @@ Netbuilder <- function() {
             code_layout <- "ggraph(rv$g,layout = \"manual\", x = rv$xy[,1], y = rv$xy[,2])"
             code_nodes <- "geom_node_point(shape = 21,fill = \"grey25\",size=8)"
             code_label <- "geom_node_text(label=1:nrow(rv$xy),size=6,col=\"white\")"
-            if (igraph::is.directed(rv$g)) {
+            if (igraph::is_directed(rv$g)) {
                 code_arrow <- paste0(
                     ",\narrow = arrow(angle = 25, length = unit(0.15, \"inches\")",
                     ",\nends = \"last\", type = \"closed\")",
