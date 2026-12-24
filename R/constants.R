@@ -34,7 +34,7 @@ AttrNameImport <- paste0(
     "attrs <- attrs[,-identCol,drop = FALSE]\n",
     "perm <- match(vnames,anames)\n",
     "for(attr in names(attrs)){\n",
-    "   g <- set_vertex_attr(g,name = attr,value = attr[[attr]][perm])\n",
+    "   g <- set_vertex_attr(g,name = attr,value = attrs[[attr]][perm])\n",
     "}\n"
 )
 
