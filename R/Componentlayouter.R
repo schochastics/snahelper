@@ -89,7 +89,7 @@ Componentlayouter <- function(text) {
         shiny::observeEvent(input$move, {
             mxy <- c(input$move$x, input$move$y)
             ids <- which(rv$grp == input$compId)
-            xy_grp <- rv$xy[ids, ]
+            xy_grp <- rv$xy[ids, , drop = FALSE]
             meanx <- mean(xy_grp[, 1])
             meany <- mean(xy_grp[, 2])
             xy_grp[, 1] <- xy_grp[, 1] - meanx + mxy[1]
@@ -106,7 +106,7 @@ Componentlayouter <- function(text) {
         #--------------------#
         shiny::observeEvent(input$rotateL, {
             ids <- which(rv$grp == input$compId)
-            xy_grp <- rv$xy[ids, ]
+            xy_grp <- rv$xy[ids, , drop = FALSE]
             meanx1 <- mean(xy_grp[, 1])
             meany1 <- mean(xy_grp[, 2])
             xy_grp <- graphlayouts::layout_rotate(xy_grp, 10)
@@ -123,7 +123,7 @@ Componentlayouter <- function(text) {
 
         shiny::observeEvent(input$rotateR, {
             ids <- which(rv$grp == input$compId)
-            xy_grp <- rv$xy[ids, ]
+            xy_grp <- rv$xy[ids, , drop = FALSE]
             meanx1 <- mean(xy_grp[, 1])
             meany1 <- mean(xy_grp[, 2])
             xy_grp <- graphlayouts::layout_rotate(xy_grp, -10)
@@ -142,7 +142,7 @@ Componentlayouter <- function(text) {
         #--------------------#
         shiny::observeEvent(input$shrink, {
             ids <- which(rv$grp == input$compId)
-            xy_grp <- rv$xy[ids, ]
+            xy_grp <- rv$xy[ids, , drop = FALSE]
 
             xy_grp <- shrink(xy_grp, 0.1)
             xy_grp <- boundary_check(xy_grp, 10, 10)
@@ -154,7 +154,7 @@ Componentlayouter <- function(text) {
         #--------------------#
         shiny::observeEvent(input$grow, {
             ids <- which(rv$grp == input$compId)
-            xy_grp <- rv$xy[ids, ]
+            xy_grp <- rv$xy[ids, , drop = FALSE]
 
             xy_grp <- shrink(xy_grp, -0.1)
             xy_grp <- boundary_check(xy_grp, 10, 10)
@@ -174,7 +174,7 @@ Componentlayouter <- function(text) {
             } else {
                 idx <- which(rv$placed)
                 rv$g1 <- induced_subgraph(g, idx)
-                rv$xy1 <- rv$xy[idx, ]
+                rv$xy1 <- rv$xy[idx, , drop = FALSE]
                 # print(rv$xy1)
                 xscale <- 10
                 yscale <- 10
@@ -210,7 +210,7 @@ Componentlayouter <- function(text) {
         previewPlot <- reactive({
             idx <- which(rv$grp == as.numeric(input$compId))
             preview <- igraph::induced_subgraph(g, idx)
-            xy_prev <- rv$xy[idx, ]
+            xy_prev <- rv$xy[idx, , drop = FALSE]
             ggraph(preview, "manual", x = xy_prev[, 1], y = xy_prev[, 2]) +
                 geom_edge_link0(edge_width = 0.2, edge_colour = "grey66") +
                 geom_node_point(shape = 21, fill = "grey25", size = 2) +
