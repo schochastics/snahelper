@@ -33,11 +33,15 @@ test_that("package namespace and code do not use deprecated igraph functions", {
     "set.vertex.attribute"
   )
 
-  ns_imports <- getNamespaceImports("snahelper")
-  igraph_imports <- unlist(
-    ns_imports[names(ns_imports) == "igraph" & lengths(ns_imports) == 1L],
-    use.names = FALSE
+  # The result of getNamespaceImports() differs between R versions, so read the
+  # importFrom() directives from the file
+  directives <- lapply(
+    parse(system.file("NAMESPACE", package = "snahelper")),
+    as.character
   )
+  igraph_imports <- unlist(lapply(directives, function(x) {
+    if (x[1] == "importFrom" && x[2] == "igraph") x[-(1:2)]
+  }))
   expect_true(length(igraph_imports) > 0)
   expect_false(any(deprecated_igraph %in% igraph_imports))
 
