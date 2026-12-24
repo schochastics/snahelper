@@ -1,7 +1,7 @@
 test_that("Netreader code for attributes matched by name runs", {
-  edges <- tempfile(fileext = ".csv")
+  edges <- chartr("\\", "/", tempfile(fileext = ".csv"))
   writeLines(c("a,b", "b,c"), edges)
-  attrs <- tempfile(fileext = ".csv")
+  attrs <- chartr("\\", "/", tempfile(fileext = ".csv"))
   writeLines(c("name,age", "c,30", "a,10", "b,20"), attrs)
   server <- gadget_server(snahelper:::Netreader)
   rv <- environment(server)$rv
