@@ -216,7 +216,7 @@ Netreader <- function() {
                 )
                 head <- "library(igraph)\n\n# load raw network data ----\n"
                 cmd <- paste0(
-                    "A <- utils::read.table(file = '", inFile, "'",
+                    "A <- utils::read.table(file = ", encodeString(inFile, quote = "'"),
                     ",\n                header = ", input$colnames, ", row.names = 1",
                     ", sep = '", input$valsep, "'", ", quote = '", q, "', stringsAsFactors = FALSE)\n"
                 )
@@ -232,7 +232,7 @@ Netreader <- function() {
                 )
                 head <- "library(igraph)\n# load raw network data ----\n"
                 cmd <- paste0(
-                    "A <- utils::read.table(file = '", inFile, "'",
+                    "A <- utils::read.table(file = ", encodeString(inFile, quote = "'"),
                     ",\n                header = ", input$colnames, ", sep = '", input$valsep, "'",
                     ", quote = '", q, "', stringsAsFactors = FALSE)\n"
                 )
@@ -287,7 +287,7 @@ Netreader <- function() {
                 )
                 head <- "# load raw attribute data ----\n"
                 cmd <- paste0(
-                    "attrs <- utils::read.table(file = '", inFile, "'",
+                    "attrs <- utils::read.table(file = ", encodeString(inFile, quote = "'"),
                     ",\n                    header = ", input$colnamesA, ", sep = '", input$valsepA, "'",
                     ", quote = '", q, "', stringsAsFactors = FALSE)\n"
                 )
