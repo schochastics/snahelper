@@ -248,7 +248,7 @@ Netreader <- function() {
                         showNotification("something went wrong creating the network.", type = "error", duration = 2)
                     } else {
                         head <- "# create network ----\n"
-                        cmd <- paste0("g <- graph_from_adjacency_matrix(as.matrix(A),mode = '", mode, "')\n")
+                        cmd <- paste0("g <- graph_from_adjacency_matrix(as.matrix(A),mode = '", mode, "', weighted = 'weight')\n")
                         rv$code <- paste0(rv$code, head, cmd)
                         rv$g <- g
                         showNotification("network data successfully imported", type = "message", duration = 2)
