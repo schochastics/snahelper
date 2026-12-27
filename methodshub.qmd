@@ -82,8 +82,28 @@ within the community.
 2. The output data section should link to a small example output file in the same repository that can be re-created (as far as the method is non-random) from the input data (as described in the section "How to Use").
 -->
 
-The functions within this R package produce different types of outputs.  
-To obtain help on the output formats for a function `foo()`, check the return value under `?foo`.
+`snahelper` provides four RStudio addins that produce reproducible R code, PNG image files, and [`igraph`](https://r.igraph.org/) network objects in the global environment. All four addins close with `invisible(stopApp())` and deliver outputs through `.GlobalEnv` assignment, script insertion, or file download. See [README.md](README.md) for an overview of each addin with screenshots.
+
+* `SNAhelperAddin()` and `SNAhelperGadget(graph)` ([R/SNAhelper.R](R/SNAhelper.R)) produce three outputs. Clicking **Done** inserts formatted `ggraph` and `ggplot2` plotting code into the active RStudio script, starting with vertex coordinate vectors `x` and `y` rounded to four decimal places. Clicking **Done** also saves the updated `igraph` object back to the global environment with vertex attributes `x` and `y`; that saved object reflects any deleted isolates, computed node centrality or clustering attributes, and any `backbone` edge attribute added during the session. Clicking **Save PNG** on the **result** tab exports the rendered plot as a PNG image (default filename `graph.png`) via `ggplot2::ggsave()`.
+* `NetbuilderAddin()` ([R/Netbuilder.R](R/Netbuilder.R)) creates an `igraph` object from the drawn nodes and edges, stores vertex coordinates in vertex attributes `x` and `y`, and assigns the object to the entered variable name in the global environment when clicking **Done**.
+* `NetreaderAddin()` ([R/Netreader.R](R/Netreader.R)) displays reproducible R import code in the **Review Code** tab using `utils::read.table()` and either `igraph::graph_from_adjacency_matrix()` or `igraph::graph_from_data_frame()`. When an attribute file is loaded, that code also includes vertex attribute assignments. Clicking **Done** assigns the imported `igraph` object to the entered variable name in the global environment.
+* `ComponentlayouterAddin()` ([R/Componentlayouter.R](R/Componentlayouter.R)) updates the input `igraph` object in the global environment when clicking **Done**. It saves component membership in vertex attribute `grp` and manual layout coordinates in vertex attributes `x` and `y`.
+
+The following example shows the default R code format inserted by `SNAhelper` for an undirected `igraph` object `g` without multiple edges or mapped attributes (coordinate values are abbreviated):
+
+```r
+x <- c(0.1234, 1.5678, ...)
+y <- c(0.4321, 0.8765, ...)
+ggraph(g, layout = "manual", x = x, y = y) +
+  geom_edge_link0(edge_colour = "gray66", edge_width = 0.8, edge_alpha = 1) +
+  geom_node_point(fill = "gray32", colour = "black", size = 5, stroke = 0.3, shape = 21) +
+  theme_graph() +
+  theme(legend.position = "none")
+```
+
+The image below shows the **result** tab in `SNAhelper`, which previews the rendered `ggraph` visualization and provides the **Show Legend** selector and **Save PNG** download button:
+
+![Screenshot of the SNAhelper result tab showing a styled network visualization, a legend position selector, and a Save PNG button](man/figures/result.png)
 
 ## Environment Setup
 <!--
