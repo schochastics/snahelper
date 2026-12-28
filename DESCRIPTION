@@ -25,7 +25,7 @@ Imports: ggraph (>= 2.0.0),
     DT
 Suggests:
     ggforce,
-    testthat (>= 3.0.0)
+    testthat (>= 3.1.8)
 Depends:
     R (>= 3.0.0)
 RoxygenNote: 7.1.0
