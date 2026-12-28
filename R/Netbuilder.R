@@ -108,7 +108,7 @@ Netbuilder <- function() {
             if (igraph::ecount(rv$g) != 0) {
                 # el <- igraph::get.edgelist(rv$g)
                 el <- rv$el
-                g <- igraph::graph_from_edgelist(el, directed = TRUE)
+                g <- igraph::make_graph(c(t(el)), n = nrow(rv$xy), directed = TRUE)
                 rv$g <- g
             }
         })
@@ -116,7 +116,7 @@ Netbuilder <- function() {
             if (igraph::ecount(rv$g) != 0) {
                 # el <- igraph::get.edgelist(rv$g)
                 el <- rv$el
-                g <- igraph::graph_from_edgelist(el, directed = FALSE)
+                g <- igraph::make_graph(c(t(el)), n = nrow(rv$xy), directed = FALSE)
                 rv$g <- g
             }
         })
