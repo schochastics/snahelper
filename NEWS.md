@@ -1,3 +1,7 @@
+# snahelper 1.4.3
+
+* fixed code inserted with "Show NodeIDs" checked, which referred to an object that only exists in the app
+
 # snahelper 1.4.2
 
 * partial code refactoring and new code style

@@ -1126,7 +1126,8 @@ SNAhelper <- function(text) {
         #  DONE -----
         observeEvent(input$done, {
             result <- gg_reactive()
-            result <- gsub("ggraph\\(rv\\$g,", paste0("ggraph\\(", text, ","), result)
+            # the node ID labels use rv$g too, not only ggraph()
+            result <- gsub("rv$g", text, result, fixed = TRUE)
             V(rv$g)$x <- rv$xy[, 1]
             V(rv$g)$y <- rv$xy[, 2]
             result <- gsub("rv\\$xy\\[,1\\]", "x", result)
